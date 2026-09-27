@@ -437,6 +437,13 @@ class MainActivity : ComponentActivity() {
     private fun sendActivityResult(result: ExportResult?) {
         val pdf = result as? ExportResult.Pdf ?: return
 
+        // When the caller is this same app, it already has direct filesystem access.
+        // In this case, hand back a plain path instead of a content:// URI.
+        // An early return, so that upstream's code below stays unchanged.
+        if (callingPackage == packageName) {
+            setResult(RESULT_OK, Intent().putExtra(FairScan.EXTRA_PDF_PATH, pdf.file.absolutePath))
+            return
+        }
         val uri = uriForFile(pdf.file)
         val resultIntent = Intent().apply {
             data = uri
