@@ -154,6 +154,12 @@ aboutLibraries {
     }
 }
 
+// Fork-only dependencies. Kept out of upstream's dependencies {} block, so that upstream adding
+// or removing a dependency there doesn't conflict with them.
+dependencies {
+    implementation(libs.androidx.startup.runtime)
+}
+
 // components["release"] only exists after AGP finishes configuring the release variant,
 // so this publication must be registered afterEvaluate.
 afterEvaluate {
