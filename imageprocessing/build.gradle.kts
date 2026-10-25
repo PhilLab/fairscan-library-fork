@@ -12,7 +12,7 @@ kotlin {
     }
 }
 dependencies {
-    implementation(libs.opencvjava)
+    implementation(project(":opencv-minimal:java"))
 
     testImplementation(kotlin("test"))
     testImplementation(libs.assertj)

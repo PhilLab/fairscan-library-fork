@@ -21,7 +21,8 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "FairScan"
+include(":opencv-minimal:android")
+include(":opencv-minimal:java")
 include(":app")
 include(":imageprocessing")
 include(":evaluation")
-include(":opencv-minimal")

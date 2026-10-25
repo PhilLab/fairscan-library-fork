@@ -149,9 +149,8 @@ androidComponents {
 
 dependencies {
 
-    implementation(project(":imageprocessing")) {
-        exclude(group = "org.openpnp", module = "opencv")
-    }
+    implementation(project(":opencv-minimal:android"))
+    implementation(project(":imageprocessing"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -172,7 +171,6 @@ dependencies {
     implementation(libs.litert)
     implementation(libs.litert.support)
     implementation(libs.litert.metadata)
-    implementation(project(":opencv-minimal"))
     implementation(libs.pdfbox) {
         // To reduce APK size
         exclude("org.bouncycastle")
