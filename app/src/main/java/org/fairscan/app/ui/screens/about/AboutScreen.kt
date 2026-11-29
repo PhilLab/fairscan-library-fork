@@ -171,9 +171,11 @@ fun AboutContent(
             )
         }
 
-        Section(title = stringResource(R.string.support)) {
-            EmailImageButton(aboutUiState, onContactWithLastImageClicked)
-            CopyLogsButton (onClick = onCopyLogs)
+        if (aboutUiState.showSupport) {
+            Section(title = stringResource(R.string.support)) {
+                EmailImageButton(aboutUiState, onContactWithLastImageClicked)
+                CopyLogsButton (onClick = onCopyLogs)
+            }
         }
 
         Section(title = stringResource(R.string.license)) {

@@ -66,10 +66,15 @@ data class AppContainerOptions(
     // Subdirectory of filesDir and cacheDir that holds FairScan's files. "" means filesDir and
     // cacheDir themselves.
     val storageSubdir: String = "",
+    // Whether the About screen shows the "Support" section (contact by email, copy logs). An app
+    // that embeds FairScan may want to handle support requests itself.
+    val showSupport: Boolean = true,
 )
 
 class AppContainer(context: Context, options: AppContainerOptions = AppContainerOptions()) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val showSupport = options.showSupport
 
     // mkdirs() unconditionally (a no-op when unprefixed, since filesDir/cacheDir already exist):
     // some consumers, e.g. LogRepository, write into these roots without creating them first.
