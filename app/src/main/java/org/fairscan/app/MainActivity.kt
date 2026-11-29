@@ -121,7 +121,10 @@ class MainActivity : ComponentActivity() {
         val settingsViewModel: SettingsViewModel
             by viewModels { appContainer.settingsViewModelFactory }
         lifecycleScope.launch(Dispatchers.IO) {
-            exportViewModel.cleanUpOldPreparedFiles(1000 * 3600)
+            val autoDeletionDisabled = intent.getBooleanExtra(EXTRA_DISABLE_AUTO_DELETION, false)
+            if (!autoDeletionDisabled) {
+                exportViewModel.cleanUpOldPreparedFiles(1000 * 3600)
+            }
         }
         enableEdgeToEdge()
         setContent {
@@ -549,5 +552,9 @@ class MainActivity : ComponentActivity() {
         // Lets other apps get a scanned PDF as activity result. Also declared as intent-filter
         // in AndroidManifest.xml.
         const val ACTION_SCAN_TO_PDF = "org.fairscan.app.action.SCAN_TO_PDF"
+
+        // Boolean extra: when true, this start doesn't delete prepared PDFs older than one hour.
+        // For callers that keep using a PDF they got from FairScan for longer than that.
+        const val EXTRA_DISABLE_AUTO_DELETION = "org.fairscan.app.extra.DISABLE_AUTO_DELETION"
     }
 }
