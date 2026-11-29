@@ -51,8 +51,8 @@ object AppContainerHolder {
     lateinit var instance: AppContainer
         private set
 
-    fun init(context: Context) {
-        instance = AppContainer(context.applicationContext)
+    fun init(context: Context, options: AppContainerOptions = AppContainerOptions()) {
+        instance = AppContainer(context.applicationContext, options)
         instance.cleanOrphanSessions()
     }
 }
@@ -61,20 +61,32 @@ const val THUMBNAIL_SIZE_DP = 120
 
 private val Context.dataStore by preferencesDataStore(name = "fairscan_settings")
 
-class AppContainer(context: Context) {
+// Options for running FairScan's UI inside another app. FairScan itself uses the defaults.
+data class AppContainerOptions(
+    // Subdirectory of filesDir and cacheDir that holds FairScan's files. "" means filesDir and
+    // cacheDir themselves.
+    val storageSubdir: String = "",
+)
+
+class AppContainer(context: Context, options: AppContainerOptions = AppContainerOptions()) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val cacheDir = context.cacheDir
+
+    // mkdirs() unconditionally (a no-op when unprefixed, since filesDir/cacheDir already exist):
+    // some consumers, e.g. LogRepository, write into these roots without creating them first.
+    val filesRoot = storageRoot(context.filesDir, options.storageSubdir).apply { mkdirs() }
+    private val cacheDir = storageRoot(context.cacheDir, options.storageSubdir).apply { mkdirs() }
+
     private val dataStore = context.dataStore
-    val preparationDir = File(context.cacheDir, "pdfs")
+    val preparationDir = File(cacheDir, "pdfs")
     val ocrLanguageRepository =
-        OcrLanguageRepository(dataStore, File(context.filesDir, "tesseract/tessdata"))
+        OcrLanguageRepository(dataStore, File(filesRoot, "tesseract/tessdata"))
     val ocrService = OcrService(ocrLanguageRepository, scope)
     val fileManager = FileManager(
         preparationDir,
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
         AndroidPdfWriter(ocrService, context.assets)
     )
-    val logRepository = LogRepository(File(context.filesDir, "logs.txt"))
+    val logRepository = LogRepository(File(filesRoot, "logs.txt"))
     val logger = FileLogger(logRepository)
     val imageSegmentationService = ImageSegmentationService(context, logger)
     val imageLoader = AndroidImageLoader(context.contentResolver)
@@ -123,6 +135,9 @@ class AppContainer(context: Context) {
     }
 
     fun sessionsRoot(): File = File(cacheDir, "sessions")
+
+    private fun storageRoot(dir: File, subdir: String): File =
+        if (subdir.isEmpty()) dir else File(dir, subdir)
 
     private fun isOldSession(dir: File, now: Long): Boolean {
         val lastModified = dir.lastModified()
